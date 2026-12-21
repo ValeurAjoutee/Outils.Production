@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retaille Boxmat | Impression d'étiquettes</title>
+<style>
+:root{
+  font-family:Inter,Segoe UI,Arial,sans-serif;
+  color:#222;
+  background:#fff9dc;
+}
+*{box-sizing:border-box}
+body{margin:0}
+.app{max-width:1120px;margin:40px auto;padding:0 24px}
+.brand-bar{height:10px;background:linear-gradient(90deg,#FFCC00 0 78%,#D40511 78% 100%);border-radius:8px;margin-bottom:18px}
+.top-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.eyebrow-wrap{display:flex;align-items:center;gap:12px}
+.eyebrow{font-size:12px;font-weight:800;color:#D40511;letter-spacing:.16em;text-transform:uppercase}
+.back-link{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:#fff;border:1px solid #eadca0;border-radius:99px;font-size:13px;font-weight:750;color:#222;text-decoration:none;box-shadow:0 2px 8px #8e710012;transition:background .15s ease,border-color .15s ease}
+.back-link:hover{background:#fff5bf;border-color:#d8c168}
+.app h1{font-size:32px;letter-spacing:-.04em;margin:5px 0;color:#202020}
+.intro{font-size:15px;color:#645f53;margin:0 0 28px}
+.layout{display:grid;grid-template-columns:minmax(320px,390px) minmax(0,1fr);gap:24px;align-items:start}
+.panel{background:#fff;border:1px solid #eadca0;border-radius:18px;padding:25px;box-shadow:0 12px 34px #8e71001a}
+.panel-title{font-size:15px;font-weight:800;margin:0 0 20px;border-left:4px solid #D40511;padding-left:10px}
+.fields2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.field{margin-bottom:19px}
+.field label{display:block;font-size:13px;font-weight:750;margin-bottom:8px}
+.field input{width:100%;height:51px;padding:0 14px;border:1px solid #c9c1a7;background:#fffdf6;border-radius:10px;font:650 20px Segoe UI,Arial,sans-serif;color:#222;outline:none}
+.field input:focus{border-color:#D40511;box-shadow:0 0 0 3px #ffcc005e}
+.field .hint{font-size:12px;color:#645f53;margin-top:7px}
+.unit{color:#6b7789;font-weight:500}
+.actions{display:grid;gap:10px;margin-top:23px}
+button{border:0;border-radius:10px;padding:14px;font-size:15px;font-weight:800;cursor:pointer}
+button.primary{background:#D40511;color:#fff}
+button.primary:hover{background:#b9000c}
+button.secondary{background:#FFCC00;color:#1c1c1c}
+button.secondary:hover{background:#efbc00}
+.note{border-top:1px solid #e6ecf2;margin-top:23px;padding-top:17px;color:#657185;line-height:1.62;font-size:12px}
+.note b{color:#222}
+.invalid{color:#aa2530;font-size:12px;min-height:15px;margin-top:6px}
+.preview-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
+.preview-header .panel-title{margin:0}
+.chip{border:1px solid #e7cd63;background:#fff5bf;color:#554200;padding:7px 10px;border-radius:99px;font-size:11px;font-weight:800}
+.preview-container{background:repeating-linear-gradient(45deg,#fff8de,#fff8de 9px,#fff2bf 9px,#fff2bf 18px);border:1px solid #eadca0;border-radius:12px;padding:22px;display:flex;justify-content:center;overflow:auto}
+.preview-caption{font-size:12px;color:#645f53;margin-top:12px;text-align:center}
+.print-area{display:none}
+.print-area .label-paper{box-shadow:none}
+
+
+.flute-guide{margin:0 0 17px;padding:12px 14px;background:#fff8dd;border:1px solid #eadca0;border-radius:11px}
+.flute-guide-title{font-size:12px;font-weight:800;margin-bottom:9px;color:#3a3428}
+.flute-guide-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.flute-example{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;min-width:0;font-size:11px;line-height:1.4;color:#453b2a;text-align:center}
+.flute-example svg{width:83px;height:36px;flex:none}
+.flute-example strong{display:block;color:#222;margin-bottom:4px}
+.flute-guide-tip{font-size:11px;color:#655a43;line-height:1.45;margin-top:9px}
+@media(max-width:420px){.flute-guide-grid{grid-template-columns:1fr}}
+
+/* Étiquette 4 × 6 po, portrait */
+.label-paper{
+  width:4in;
+  height:6in;
+  background:#fff;
+  color:#111;
+  display:flex;
+  flex-direction:column;
+  flex:none;
+  position:relative;
+  box-shadow:0 6px 22px #15293f1c;
+  border:1px solid #d1d7e0;
+  overflow:hidden;
+  padding:0;
+  print-color-adjust:exact;
+  -webkit-print-color-adjust:exact;
+  color-adjust:exact;
+}
+.label-content{
+  width:100%;
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  text-align:center;
+  align-items:center;
+  padding:.88in .16in .12in;
+}
+.header-box{
+  position:absolute;
+  top:.10in;
+  left:.16in;
+  right:.16in;
+  background:#111;
+  color:#fff;
+  padding:.08in .12in .07in;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  justify-content:center;
+  gap:.03in;
+  print-color-adjust:exact;
+  -webkit-print-color-adjust:exact;
+  color-adjust:exact;
+}
+.label-heading{
+  margin:0;
+  padding:0;
+  border:0;
+  font:800 15px/1.12 Arial,Helvetica,sans-serif;
+  text-align:right;
+  text-transform:uppercase;
+  letter-spacing:.01em;
+  white-space:nowrap;
+  color:#fff;
+}
+.label-date{
+  font:500 11px/1.2 Arial,Helvetica,sans-serif;
+  text-align:right;
+  letter-spacing:.015em;
+  white-space:nowrap;
+  color:#fff;
+}
+.fold-line{
+  position:absolute;
+  top:.62in;
+  left:.16in;
+  right:.16in;
+  display:flex;
+  align-items:center;
+  gap:5px;
+  font:500 7px/1.15 Arial,Helvetica,sans-serif;
+  color:#444;
+  text-align:center;
+  text-transform:none;
+  letter-spacing:0;
+  white-space:nowrap;
+}
+.fold-line span{white-space:nowrap;flex:0 0 auto}
+.fold-line strong{font-weight:800}
+.fold-line::before,.fold-line::after{
+  content:"";
+  flex:1;
+  border-top:1.5px dashed #555;
+}
+.dimension-zone{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  height:1.05in;
+  flex:0 0 1.05in;
+  min-height:0;
+  padding:0;
+}
+.dimension{
+  font:800 90px/1 Arial,Helvetica,sans-serif;
+  letter-spacing:-.045em;
+  white-space:nowrap;
+  max-width:100%;
+}
+.tracker{
+  width:100%;
+  border-top:2px solid #111;
+  margin-top:.01in;
+  padding-top:.06in;
+  display:flex;
+  flex-direction:column;
+  gap:.05in;
+  flex:1;
+  min-height:0;
+}
+.tracker-head{
+  display:flex;
+  align-items:end;
+  justify-content:space-between;
+  gap:10px;
+}
+.tracker-title{
+  font:700 11px/1.15 Arial,Helvetica,sans-serif;
+  text-transform:uppercase;
+  letter-spacing:.025em;
+  text-align:left;
+}
+.tracker-qty{
+  font:700 11px/1.15 Arial,Helvetica,sans-serif;
+  text-transform:uppercase;
+  letter-spacing:.025em;
+  text-align:left;
+  white-space:nowrap;
+}
+.consumption-grid{
+  width:100%;
+  display:grid;
+  gap:4px;
+  align-content:start;
+  justify-content:stretch;
+  flex:1;
+  min-height:0;
+}
+.count-cell{
+  border:1.8px solid #111;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  aspect-ratio:1/1;
+  font:800 17px/1 Arial,Helvetica,sans-serif;
+  color:#161616;
+  user-select:none;
+}
+.count-cell.small{font-size:15px}
+.count-cell.tiny{font-size:13px}
+.label-footer{
+  width:100%;
+  border-top:2px solid #111;
+  padding-top:.06in;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:.02in;
+  margin-top:.05in;
+}
+.footer-note{
+  font:500 9px/1.2 Arial,Helvetica,sans-serif;
+  letter-spacing:.018em;
+  text-transform:uppercase;
+  color:#555;
+  text-align:center;
+}
+
+@media(max-width:760px){
+  .app{margin:22px auto;padding:0 14px}
+  .layout{grid-template-columns:1fr}
+  .panel{padding:18px}
+  .preview-container{padding:12px}
+  .app h1{font-size:28px}
+}
+
+@page{size:4in 6in;margin:0}
+@media print{
+  html,body{background:#fff!important;width:4in!important;margin:0!important;padding:0!important}
+  .app{display:none!important}
+  .print-area{display:block!important}
+  .label-paper{border:0!important;width:4in!important;height:6in!important;box-shadow:none!important;break-after:page;page-break-after:always}
+  .label-paper:last-child{break-after:auto;page-break-after:auto}
+}
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="brand-bar"></div>
+  <div class="top-header">
+    <div class="eyebrow-wrap"><div class="eyebrow">Outil d'impression · 3PP</div></div>
+    <a class="back-link" href="index.html">← Retour à l'accueil</a>
+  </div>
+  <h1>Retaille Boxmat</h1>
+
+  <div class="layout">
+    <section class="panel">
+      <h2 class="panel-title">Préparer les étiquettes</h2>
+      <div class="fields2">
+        <div class="field">
+          <label for="height">Longueur <span class="unit">(po)</span></label>
+          <input id="height" type="text" inputmode="decimal" value="40" autocomplete="off" aria-describedby="error">
+        </div>
+        <div class="field">
+          <label for="length">Largeur <span class="unit">(po)</span></label>
+          <input id="length" type="text" inputmode="decimal" value="50" autocomplete="off" aria-describedby="error">
+        </div>
+      </div>
+
+      <div class="flute-guide" aria-label="Guide des cannelures">
+        <div class="flute-guide-title">Comment repérer le sens des cannelures?</div>
+        <div class="flute-guide-grid">
+          <div class="flute-example">
+            <svg viewBox="0 0 71 30" role="img" aria-label="Chant avec ouvertures ondulées">
+              <rect x="1" y="3" width="69" height="24" rx="2" fill="#f1dcab" stroke="#6c502c"/>
+              <path d="M3 15 Q9 5 15 15 T27 15 T39 15 T51 15 T63 15 T69 15" stroke="#6c502c" fill="none" stroke-width="2.5"/>
+            </svg>
+            <span><strong>LONGUEUR</strong>Ondulations visibles sur le bord (150 po sur la feuille originale)</span>
+          </div>
+          <div class="flute-example">
+            <svg viewBox="0 0 71 30" role="img" aria-label="Chant sans ouvertures ondulées">
+              <rect x="1" y="3" width="69" height="24" rx="2" fill="#f1dcab" stroke="#6c502c"/>
+              <path d="M3 11 H68 M3 19 H68" stroke="#6c502c" stroke-width="1.6"/>
+            </svg>
+            <span><strong>LARGEUR</strong>Ondulations non visibles sur le bord (86.5 po sur la feuille originale)</span>
+          </div>
+        </div>
+        <div class="flute-guide-tip"><b>Règle pour vos retailles :</b> mesurez la <b>longueur</b> sur le bord où les ondulations sont visibles, et la <b>largeur</b> sur l’autre bord. Référence : feuille originale 150 × 86.5 po.</div>
+      </div>
+      <div class="fields2">
+        <div class="field">
+          <label for="stackQty">Quantité initiale</label>
+          <input id="stackQty" type="number" min="1" max="99" step="1" value="1">
+          <div class="hint">Nombre de feuilles identiques dans la pile.</div>
+        </div>
+        <div class="field">
+          <label for="printQty">Nombre d'étiquettes</label>
+          <input id="printQty" type="number" min="1" max="500" step="1" value="1">
+          <div class="hint">De 1 à 500 étiquettes.</div>
+        </div>
+      </div>
+      <div class="invalid" id="error" role="status"></div>
+      <div class="actions">
+        <button type="button" id="printBtn" class="primary">Imprimer maintenant ↗</button>
+        <button type="button" id="refreshBtn" class="secondary">Actualiser la date et l'heure</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="preview-header">
+        <h2 class="panel-title">Aperçu avant impression</h2>
+        <span class="chip">4 × 6 po · vertical</span>
+      </div>
+      <div id="preview" class="preview-container"></div>
+    </section>
+  </div>
+</main>
+
+<div id="printArea" class="print-area" aria-hidden="true"></div>
+
+<script>
+(()=>{'use strict';
+const height=document.querySelector('#height');
+const length=document.querySelector('#length');
+const stackQty=document.querySelector('#stackQty');
+const printQty=document.querySelector('#printQty');
+const preview=document.querySelector('#preview');
+const printArea=document.querySelector('#printArea');
+const error=document.querySelector('#error');
+let stamp=new Date();
+
+function parseSize(raw){
+  const s=raw.trim().replace(/\s/g,'').replace(',','.');
+  if(!/^\d+(?:\.\d+)?$/.test(s)) return null;
+  const n=Number(s);
+  return Number.isFinite(n)&&n>0?n:null;
+}
+function displaySize(n){
+  return new Intl.NumberFormat('en-US',{useGrouping:false,maximumFractionDigits:8}).format(n);
+}
+function dateText(d){
+  const pad=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}  ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function dimText(h,l){return `${displaySize(h)}″ × ${displaySize(l)}″`;}
+function fitDimension(el){
+  const ctx=document.createElement('canvas').getContext('2d');
+  const txt=el.textContent;
+  const usable=314;
+  let size=90;
+  for(;size>28;size--){
+    ctx.font=`900 ${size}px Arial`;
+    if(ctx.measureText(txt).width-(size*.045*Math.max(0,txt.length-1))<=usable) break;
+  }
+  el.style.fontSize=size+'px';
+}
+function gridColumns(n){
+  if(n<=12) return Math.min(4,n);
+  if(n<=20) return 5;
+  if(n<=30) return 6;
+  if(n<=42) return 7;
+  if(n<=56) return 8;
+  if(n<=72) return 9;
+  return 10;
+}
+function buildGrid(n){
+  const grid=document.createElement('div');
+  grid.className='consumption-grid';
+  const cols=gridColumns(n);
+  const cellClass = n>72 ? 'count-cell tiny' : n>42 ? 'count-cell small' : 'count-cell';
+
+  if(n===1){
+    grid.style.gridTemplateColumns='.72in';
+    grid.style.justifyContent='center';
+    grid.style.alignContent='center';
+  }else{
+    grid.style.gridTemplateColumns=`repeat(${cols}, 1fr)`;
+  }
+
+  for(let i=n;i>=1;i--){
+    const cell=document.createElement('div');
+    cell.className=cellClass;
+    cell.textContent=i;
+    if(n===1){
+      cell.style.width='.72in';
+      cell.style.height='.72in';
+      cell.style.aspectRatio='auto';
+    }
+    grid.append(cell);
+  }
+  return grid;
+}
+function createLabel(dim,date,initialQty){
+  const paper=document.createElement('div');
+  paper.className='label-paper';
+
+  const content=document.createElement('div');
+  content.className='label-content';
+
+  const headerBox=document.createElement('div');
+  headerBox.className='header-box';
+
+  const heading=document.createElement('div');
+  heading.className='label-heading';
+  heading.textContent='RETAILLE BOXMAT';
+
+  const headerDate=document.createElement('div');
+  headerDate.className='label-date';
+  headerDate.textContent=date;
+  headerBox.append(heading,headerDate);
+
+  const foldLine=document.createElement('div');
+  foldLine.className='fold-line';
+  foldLine.innerHTML='<span><strong>Plier ici</strong>, retirer le papier protecteur et coller sur la retaille.</span>';
+
+  const zone=document.createElement('div');
+  zone.className='dimension-zone';
+  const dimensions=document.createElement('div');
+  dimensions.className='dimension';
+  dimensions.textContent=dim;
+  zone.append(dimensions);
+  fitDimension(dimensions);
+
+  const tracker=document.createElement('div');
+  tracker.className='tracker';
+  const head=document.createElement('div');
+  head.className='tracker-head';
+  const title=document.createElement('div');
+  title.className='tracker-title';
+  title.textContent='Suivi de consommation';
+  const qty=document.createElement('div');
+  qty.className='tracker-qty';
+  qty.textContent=`Qté initiale : ${initialQty}`;
+  head.append(qty,title);
+  tracker.append(head,buildGrid(initialQty));
+
+  const footer=document.createElement('div');
+  footer.className='label-footer';
+  const footerNote=document.createElement('div');
+  footerNote.className='footer-note';
+  footerNote.textContent='Cochez une case par feuille consommée';
+  footer.append(footerNote);
+
+  content.append(headerBox,foldLine,zone,tracker,footer);
+  paper.append(content);
+  return paper;
+}
+function update(){
+  const h=parseSize(height.value),l=parseSize(length.value),s=Number(stackQty.value);
+  error.textContent='';
+  const dim=(h&&l)?dimText(h,l):'— × —';
+  const qty=Number.isInteger(s)&&s>0?s:1;
+  preview.replaceChildren(createLabel(dim,dateText(stamp),qty));
+}
+function validate(){
+  const h=parseSize(height.value),l=parseSize(length.value),s=Number(stackQty.value),p=Number(printQty.value);
+  if(h===null||l===null){error.textContent='Entrez des dimensions valides, supérieures à zéro.';return null;}
+  if(!Number.isInteger(s)||s<1||s>99){error.textContent='La quantité initiale doit être un nombre entier entre 1 et 99.';return null;}
+  if(!Number.isInteger(p)||p<1||p>500){error.textContent='Le nombre d’étiquettes doit être un nombre entier entre 1 et 500.';return null;}
+  return {h,l,s,p};
+}
+for(const el of [height,length]){
+  el.addEventListener('input',()=>{
+    const pos=el.selectionStart;
+    const old=el.value;
+    const normalized=old.replace(/,/g,'.');
+    if(old!==normalized){
+      el.value=normalized;
+      try{el.setSelectionRange(pos,pos);}catch(e){}
+    }
+    update();
+  });
+  el.addEventListener('blur',()=>{
+    const n=parseSize(el.value);
+    if(n!==null) el.value=displaySize(n);
+    update();
+  });
+}
+for(const el of [stackQty,printQty]) el.addEventListener('input',()=>{error.textContent='';update();});
+for(const el of [height,length,stackQty,printQty]){
+  el.addEventListener('keydown',e=>{
+    if(e.key==='Enter'){
+      e.preventDefault();
+      document.querySelector('#printBtn').click();
+    }
+  });
+}
+document.querySelector('#refreshBtn').addEventListener('click',()=>{stamp=new Date();update();});
+document.querySelector('#printBtn').addEventListener('click',()=>{
+  const v=validate();
+  if(!v) return;
+  stamp=new Date();
+  const dim=dimText(v.h,v.l),date=dateText(stamp);
+  const frag=document.createDocumentFragment();
+  for(let i=0;i<v.p;i++) frag.append(createLabel(dim,date,v.s));
+  printArea.replaceChildren(frag);
+  update();
+  window.print();
+});
+update();
+})();
+</script>
+</body>
+</html>

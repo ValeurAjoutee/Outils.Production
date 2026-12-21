@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Outil d'impression – Étiquette d'identification</title>
+<link rel="icon" type="image/x-icon" href="IconeOutilsImpression.ico">
+<style>
+:root {
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  color: #222;
+  background: #fff9dc;
+}
+
+@page {
+  size: 4in 6in;
+  margin: 0;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+
+body {
+  margin: 0;
+  background: #fff9dc;
+  color: #222;
+}
+
+.app {
+  max-width: 780px;
+  margin: 12px auto;
+  padding: 0 20px;
+}
+
+.brand-bar {
+  height: 8px;
+  background: linear-gradient(90deg, #FFCC00 0 78%, #D40511 78% 100%);
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+
+.top-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 800;
+  color: #D40511;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: #fff;
+  border: 1px solid #eadca0;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 750;
+  color: #222;
+  text-decoration: none;
+  box-shadow: 0 2px 8px #8e710012;
+  transition: background .15s ease, border-color .15s ease;
+}
+
+.back-link:hover {
+  background: #fff5bf;
+  border-color: #d8c168;
+}
+
+.controls {
+  background: #fff;
+  border: 1px solid #eadca0;
+  border-radius: 16px;
+  padding: 16px 20px;
+  box-shadow: 0 12px 34px #8e71001a;
+}
+
+.controls h2 {
+  font-size: 23px;
+  letter-spacing: -.03em;
+  margin: 0 0 12px;
+  color: #202020;
+  border-left: 4px solid #D40511;
+  padding-left: 10px;
+}
+
+label {
+  display: block;
+  margin-top: 8px;
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 750;
+  color: #222;
+}
+
+input {
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  font-size: 15px;
+  font-weight: 650;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  border: 1px solid #c9c1a7;
+  background: #fffdf6;
+  border-radius: 9px;
+  color: #222;
+  outline: none;
+}
+
+input:focus {
+  border-color: #D40511;
+  box-shadow: 0 0 0 3px #ffcc005e;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+  border-bottom: 2px solid #eadca0;
+  padding-bottom: 6px;
+}
+
+.tab-button {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 800;
+  border-radius: 9px;
+  background: #fff8dd;
+  color: #3a3428;
+  border: 1px solid #eadca0;
+  cursor: pointer;
+}
+
+.tab-icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+.tab-button.active {
+  background: #D40511;
+  color: #fff;
+  border-color: #D40511;
+}
+
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
+.field-row {
+  display: flex;
+  gap: 12px;
+}
+
+.field-row .field {
+  flex: 1;
+  min-width: 0;
+}
+
+button {
+  margin-top: 10px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 800;
+  background: #D40511;
+  color: #fff;
+  border: 0;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #b9000c;
+}
+
+.action-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.action-row button {
+  flex: 1;
+}
+
+.secondary-button {
+  background: #FFCC00;
+  color: #1c1c1c;
+  border: 0;
+}
+
+.secondary-button:hover {
+  background: #efbc00;
+}
+
+.calc-note {
+  margin-top: 9px;
+  padding: 7px 11px;
+  background: #fff8dd;
+  border: 1px solid #eadca0;
+  border-left: 4px solid #D40511;
+  border-radius: 9px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: #3a3428;
+}
+
+.hint {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #eadca0;
+  color: #645f53;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+#out {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  margin-top: 24px;
+  padding-bottom: 40px;
+}
+
+.page {
+  width: 4in;
+  height: 6in;
+  background: #fff;
+  margin: 0 auto;
+  page-break-after: always;
+  break-after: page;
+}
+
+.sheet {
+  width: 100%;
+  height: 100%;
+  padding: 0.08in 0.25in 0.08in 0.25in;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+}
+
+.label-block {
+  height: 2.92in;
+  display: grid;
+  grid-template-rows: 1.10in 1fr;
+  overflow: hidden;
+}
+
+.label-block.top {
+  border-bottom: 1px dotted #777;
+  padding-bottom: 0.05in;
+}
+
+.label-block.bottom {
+  padding-top: 0.05in;
+}
+
+.banner {
+  background: #000;
+  color: #fff;
+  height: 1.10in;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.05in 0.04in;
+}
+
+.banner-text {
+  font-size: 23pt;
+  font-weight: 900;
+  text-transform: none;
+  letter-spacing: 0.4px;
+  line-height: 0.95;
+  white-space: normal;
+  text-align: center;
+  display: block;
+  max-width: 100%;
+}
+
+.info {
+  padding: 0.08in 0.08in 0 0.08in;
+  display: grid;
+  grid-template-rows: auto auto 1px auto auto;
+  align-content: start;
+}
+
+.title {
+  font-size: 10pt;
+  font-weight: 400;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 0.03in;
+}
+
+.part-value {
+  font-size: 31pt;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  line-height: 1;
+  margin-bottom: 0.08in;
+}
+
+.sep {
+  border-top: 1px dotted #777;
+  margin-bottom: 0.08in;
+}
+
+.qty-value {
+  font-size: 31pt;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  line-height: 1;
+  margin-top: 0.02in;
+}
+
+.pack-qty-value {
+  font-size: 36pt;
+  white-space: nowrap;
+  line-height: 0.92;
+  overflow: hidden;
+}
+
+@media (max-width: 760px) {
+  .app {
+    margin: 22px auto;
+    padding: 0 14px;
+  }
+
+  .controls {
+    padding: 18px;
+  }
+
+  .controls h2 {
+    font-size: 24px;
+  }
+
+  .field-row,
+  .action-row,
+  .tabs {
+    flex-direction: column;
+  }
+}
+
+@media print {
+  body {
+    margin: 0;
+    background: #fff;
+  }
+
+  .app {
+    display: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  #out {
+    display: block;
+    margin: 0;
+    padding: 0;
+  }
+
+  .page {
+    margin: 0;
+    width: 4in;
+    height: 6in;
+  }
+}
+</style>
+</head>
+<body>
+
+<main class="app">
+  <div class="brand-bar"></div>
+  <div class="top-header">
+    <div class="eyebrow">Outil d'impression · 3PP</div>
+    <a class="back-link" href="index.html">← Retour à l'accueil</a>
+  </div>
+
+  <div class="controls">
+    <h2>Outil d'impression – Étiquette d'identification</h2>
+
+    <div class="tabs" role="tablist" aria-label="Type d'étiquette">
+      <button type="button" role="tab" aria-selected="true" aria-controls="unitPanel" tabindex="0" class="tab-button active" id="unitTab" onclick="switchTab('unit')">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+          <path d="M8 9h8M8 13h8M8 17h5"></path>
+        </svg>
+        Pièces unitaires
+      </button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="packPanel" tabindex="-1" class="tab-button" id="packTab" onclick="switchTab('pack')">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="m12 3 8 4-8 4-8-4 8-4Z"></path>
+          <path d="m4 12 8 4 8-4M4 17l8 4 8-4"></path>
+        </svg>
+        Pièces par paquets
+      </button>
+    </div>
+
+    <div class="tab-panel active" id="unitPanel" role="tabpanel" aria-labelledby="unitTab">
+      <label for="unitPn">Numéro de la pièce / Part Number</label>
+      <input id="unitPn" autofocus placeholder="Scanner ou saisir le numéro de la pièce">
+
+      <label for="unitQ">Quantité par boîte</label>
+      <input id="unitQ" placeholder="Ex. 24">
+
+      <label for="unitWoQty">Quantité du bon de travail</label>
+      <input id="unitWoQty" placeholder="Ex. 240">
+
+      <label for="unitN">Nombre d'étiquettes à imprimer</label>
+      <input id="unitN" type="number" min="1" value="1">
+
+      <div class="calc-note" id="unitCalcNote">
+        Suggestion automatique : entre la quantité par boîte et la quantité du bon de travail.
+      </div>
+
+      <div class="action-row">
+        <button onclick="generateAndPrint('unit')">Générer et imprimer</button>
+        <button type="button" class="secondary-button" onclick="resetAll()">Effacer le formulaire</button>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="packPanel" role="tabpanel" aria-labelledby="packTab" hidden>
+      <label for="packPn">Numéro de la pièce / Part Number</label>
+      <input id="packPn" placeholder="Scanner ou saisir le numéro de la pièce">
+
+      <div class="field-row">
+        <div class="field">
+          <label for="packQty">Nombre de pièces par paquet</label>
+          <input id="packQty" type="number" min="1" step="1" value="1">
+        </div>
+
+        <div class="field">
+          <label for="packQ">Nombre de paquets par boîte</label>
+          <input id="packQ" type="number" min="1" step="1" placeholder="Ex. 5">
+        </div>
+      </div>
+
+      <label for="packWoQty">Quantité du bon de travail</label>
+      <input id="packWoQty" placeholder="Ex. 250">
+
+      <label for="packN">Nombre d'étiquettes à imprimer</label>
+      <input id="packN" type="number" min="1" value="1">
+
+      <div class="calc-note" id="packCalcNote">
+        Suggestion automatique : entre les paquets par boîte, les pièces par paquet et la quantité du bon de travail.
+      </div>
+
+      <div class="action-row">
+        <button onclick="generateAndPrint('pack')">Générer et imprimer</button>
+        <button type="button" class="secondary-button" onclick="resetAll()">Effacer le formulaire</button>
+      </div>
+    </div>
+
+    <div class="hint">
+      Format 4x6. Deux étiquettes identiques sur la même impression. Le menu d'impression s'ouvrira automatiquement.
+    </div>
+  </div>
+</main>
+
+<div id="out"></div>
+
+<script>
+function esc(v) {
+  return String(v)
+    .replaceAll('&','&amp;')
+    .replaceAll('<','&lt;')
+    .replaceAll('>','&gt;')
+    .replaceAll('"','&quot;')
+    .replaceAll("'","&#039;");
+}
+
+function fitOneLine(selector, startPt, minPt) {
+  document.querySelectorAll(selector).forEach(el => {
+    let size = startPt;
+    el.style.fontSize = size + 'pt';
+
+    while (el.scrollWidth > el.clientWidth && size > minPt) {
+      size--;
+      el.style.fontSize = size + 'pt';
+    }
+  });
+}
+
+function fitPackQuantity() {
+  document.querySelectorAll('.pack-qty-value').forEach(el => {
+    let size = 36;
+    const block = el.closest('.label-block');
+    el.style.fontSize = size + 'pt';
+
+    while (size > 8) {
+      const tooWide = el.scrollWidth > el.clientWidth;
+      const tooTall = block && el.getBoundingClientRect().bottom > block.getBoundingClientRect().bottom - 2;
+      if (!tooWide && !tooTall) break;
+      size--;
+      el.style.fontSize = size + 'pt';
+    }
+  });
+}
+
+function fitBanner() {
+  document.querySelectorAll('.banner-text').forEach(el => {
+    let size = 33;
+    el.style.fontSize = size + 'pt';
+
+    while ((el.scrollWidth > el.clientWidth || el.scrollHeight > el.parentElement.clientHeight) && size > 22) {
+      size--;
+      el.style.fontSize = size + 'pt';
+    }
+  });
+}
+
+function labelBlock(pn, q, extraClass, isPack) {
+  return `
+    <div class="label-block ${extraClass}">
+      <div class="banner">
+        <span class="banner-text">OUVRIR LA BOÎTE<br>OPEN THE BOX</span>
+      </div>
+
+      <div class="info">
+        <div class="title">Numéro de la pièce / Part Number</div>
+        <div class="part-value">${pn || '&nbsp;'}</div>
+
+        <div class="sep"></div>
+
+        <div class="title">Quantité par boîte / Quantity per Box</div>
+        <div class="qty-value${isPack ? ' pack-qty-value' : ''}">${q || '&nbsp;'}</div>
+      </div>
+    </div>
+  `;
+}
+
+let activeMode = 'unit';
+
+function switchTab(mode) {
+  const unitActive = mode === 'unit';
+  activeMode = mode;
+  const unitTab = document.getElementById('unitTab');
+  const packTab = document.getElementById('packTab');
+  unitTab.classList.toggle('active', unitActive);
+  packTab.classList.toggle('active', !unitActive);
+  unitTab.setAttribute('aria-selected', String(unitActive));
+  packTab.setAttribute('aria-selected', String(!unitActive));
+  unitTab.tabIndex = unitActive ? 0 : -1;
+  packTab.tabIndex = unitActive ? -1 : 0;
+  document.getElementById('unitPanel').classList.toggle('active', unitActive);
+  document.getElementById('packPanel').classList.toggle('active', !unitActive);
+  document.getElementById('unitPanel').hidden = !unitActive;
+  document.getElementById('packPanel').hidden = unitActive;
+  document.getElementById(unitActive ? 'unitPn' : 'packPn').focus();
+}
+
+function resetAll() {
+  ['unitPn', 'unitQ', 'unitWoQty', 'packPn', 'packQ', 'packWoQty'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('packQty').value = '1';
+  document.getElementById('unitN').value = '1';
+  document.getElementById('packN').value = '1';
+  document.getElementById('unitCalcNote').textContent = 'Suggestion automatique : entre la quantité par boîte et la quantité du bon de travail.';
+  document.getElementById('packCalcNote').textContent = 'Suggestion automatique : entre les paquets par boîte, les pièces par paquet et la quantité du bon de travail.';
+  document.getElementById('out').innerHTML = '';
+  document.getElementById(activeMode === 'unit' ? 'unitPn' : 'packPn').focus();
+}
+
+function generateLabels(mode) {
+  const isPack = mode === 'pack';
+  const prefix = isPack ? 'pack' : 'unit';
+  const pn = esc(document.getElementById(prefix + 'Pn').value.trim());
+  const qRaw = document.getElementById(prefix + 'Q').value.trim();
+  const packQty = isPack ? (parseNumber(document.getElementById('packQty').value) || 1) : 1;
+  const packCount = isPack ? parseNumber(qRaw) : 0;
+  const boxQty = isPack ? packCount * packQty : parseNumber(qRaw);
+  const hasPackFormat = isPack && packCount > 0 && packQty > 0;
+  const q = hasPackFormat
+    ? esc(formatNumber(packCount) + ' PCK DE ' + formatNumber(packQty) + ' PC') + '<br>' + esc('= ' + formatNumber(boxQty) + ' PC')
+    : esc(qRaw);
+  const n = parseInt(document.getElementById(prefix + 'N').value, 10) || 1;
+  const out = document.getElementById('out');
+
+  out.innerHTML = '';
+
+  for (let i = 0; i < n; i++) {
+    const page = document.createElement('div');
+    page.className = 'page';
+    page.innerHTML = `
+      <div class="sheet">
+        ${labelBlock(pn, q, 'top', hasPackFormat)}
+        ${labelBlock(pn, q, 'bottom', hasPackFormat)}
+      </div>
+    `;
+    out.appendChild(page);
+  }
+
+  requestAnimationFrame(() => {
+    fitBanner();
+    fitOneLine('.part-value', 31, 14);
+    fitOneLine('.qty-value:not(.pack-qty-value)', 31, 18);
+    fitPackQuantity();
+  });
+}
+
+
+function parseNumber(value) {
+  const cleaned = String(value).replace(',', '.').replace(/[^0-9.]/g, '');
+  const number = parseFloat(cleaned);
+  return isNaN(number) ? 0 : number;
+}
+
+function formatNumber(value) {
+  return Number.isInteger(value)
+    ? String(value)
+    : String(Math.round(value * 100) / 100).replace('.', ',');
+}
+
+function suggestLabelCount(mode) {
+  const prefix = mode === 'pack' ? 'pack' : 'unit';
+  const enteredQty = parseNumber(document.getElementById(prefix + 'Q').value);
+  const packQty = mode === 'pack' ? parseNumber(document.getElementById('packQty').value) : 1;
+  const boxQty = mode === 'pack' ? enteredQty * packQty : enteredQty;
+  const woQty = parseNumber(document.getElementById(prefix + 'WoQty').value);
+  const nInput = document.getElementById(prefix + 'N');
+  const note = document.getElementById(prefix + 'CalcNote');
+
+  if (boxQty > 0 && woQty > 0) {
+    const suggested = Math.ceil(woQty / boxQty);
+    nInput.value = suggested;
+    note.textContent = mode === 'pack'
+      ? 'Suggestion automatique : ' + enteredQty + ' paquet(s) × ' + packQty + ' pièce(s) = ' + boxQty + ' pièce(s) par boîte. ' + woQty + ' ÷ ' + boxQty + ' = ' + suggested + ' étiquette(s).'
+      : 'Suggestion automatique : ' + woQty + ' ÷ ' + boxQty + ' = ' + suggested + ' étiquette(s). Tu peux modifier le nombre manuellement au besoin.';
+  } else {
+    note.textContent = mode === 'pack'
+      ? 'Suggestion automatique : entre les paquets par boîte, les pièces par paquet et la quantité du bon de travail.'
+      : 'Suggestion automatique : entre la quantité par boîte et la quantité du bon de travail.';
+  }
+}
+
+function generateAndPrint(mode) {
+  const prefix = mode === 'pack' ? 'pack' : 'unit';
+  const pnInput = document.getElementById(prefix + 'Pn');
+
+  if (!pnInput.value.trim()) {
+    alert('Veuillez entrer le numéro de la pièce avant d’imprimer.');
+    pnInput.focus();
+    return;
+  }
+
+  generateLabels(mode);
+  setTimeout(() => window.print(), 200);
+}
+
+function bindEnter(id, nextId, action) {
+  document.getElementById(id).addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (action) action();
+      if (nextId) document.getElementById(nextId).focus();
+    }
+  });
+}
+
+function syncPair(firstId, secondId, refreshCounts) {
+  const first = document.getElementById(firstId);
+  const second = document.getElementById(secondId);
+
+  first.addEventListener('input', () => {
+    second.value = first.value;
+    if (refreshCounts) {
+      suggestLabelCount('unit');
+      suggestLabelCount('pack');
+    }
+  });
+
+  second.addEventListener('input', () => {
+    first.value = second.value;
+    if (refreshCounts) {
+      suggestLabelCount('unit');
+      suggestLabelCount('pack');
+    }
+  });
+}
+
+syncPair('unitPn', 'packPn', false);
+syncPair('unitWoQty', 'packWoQty', true);
+
+document.querySelectorAll('[role="tab"]').forEach(tab => {
+  tab.addEventListener('keydown', e => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+    e.preventDefault();
+    const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+    const currentIndex = tabs.indexOf(tab);
+    let targetIndex;
+    if (e.key === 'Home') targetIndex = 0;
+    else if (e.key === 'End') targetIndex = tabs.length - 1;
+    else if (e.key === 'ArrowLeft') targetIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+    else targetIndex = (currentIndex + 1) % tabs.length;
+    const mode = tabs[targetIndex].id === 'unitTab' ? 'unit' : 'pack';
+    switchTab(mode);
+    tabs[targetIndex].focus();
+  });
+});
+
+['unit', 'pack'].forEach(mode => {
+  const prefix = mode;
+  document.getElementById(prefix + 'Q').addEventListener('input', () => suggestLabelCount(mode));
+  document.getElementById(prefix + 'WoQty').addEventListener('input', () => suggestLabelCount(mode));
+});
+
+document.getElementById('packQty').addEventListener('input', () => suggestLabelCount('pack'));
+
+bindEnter('unitPn', 'unitQ');
+bindEnter('unitQ', 'unitWoQty');
+bindEnter('unitWoQty', 'unitN', () => suggestLabelCount('unit'));
+bindEnter('unitN', null, () => generateAndPrint('unit'));
+
+bindEnter('packPn', 'packQty');
+bindEnter('packQty', 'packQ');
+bindEnter('packQ', 'packWoQty');
+bindEnter('packWoQty', 'packN', () => suggestLabelCount('pack'));
+bindEnter('packN', null, () => generateAndPrint('pack'));
+</script>
+
+</body>
+</html>
+```[cite: 13]
