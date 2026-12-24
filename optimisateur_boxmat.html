@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Optimiseur Boxmat Pro I</title>
+<style>
+  :root {
+    --accent-yellow: #F7DF74;
+    --accent-yellow-pale: #FDF6D3;
+    --accent-red: #C94A4A;
+    --accent-red-pale: #FBEAEA;
+    --ink: #27272A;
+    --muted: #64748B;
+    --bg: #F4F5F7;
+    --card-bg: #FFFFFF;
+    --border: #DCE0E5;
+    --ok-bg: #E6F4EA;
+    --ok-txt: #1E6B3B;
+    --blue-bg: #E8F1FA;
+    --blue-txt: #1E4E79;
+    --amber-bg: #FEF3DC;
+    --amber-txt: #8A5300;
+    --boxmat-bg: #1F3246;
+    --boxmat-panel: #283E56;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    position: relative;
+    background: var(--accent-yellow);
+    border-bottom: 3px solid var(--accent-red);
+    padding: 8px 12px;
+    display: flex;
+    justify-content: center;
+  }
+  .btn-home {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 14px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink);
+    background: #FFFFFF;
+    border: 1.5px solid rgba(0, 0, 0, 0.14);
+    border-radius: 999px;
+    text-decoration: none;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    transition: transform 0.12s ease, background 0.12s ease;
+    z-index: 10;
+  }
+  .btn-home:hover {
+    background: #FFFDF5;
+    transform: translateY(-1px);
+  }
+  .controls-wrap {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    flex-wrap: wrap;
+    max-width: 1260px;
+    width: 100%;
+    justify-content: center;
+    padding-right: 132px;
+  }
+  .left-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    justify-content: center;
+  }
+  .title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .app-title { font-size: 16px; font-weight: 800; color: var(--ink); }
+  .btn-settings {
+    padding: 4px 9px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: rgba(255,255,255,0.88);
+    color: var(--ink);
+    border: 1px solid #9CA3AF;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .btn-settings.active { background: var(--ink); color: var(--accent-yellow); border-color: var(--ink); }
+  .inputs-row { display: flex; align-items: center; gap: 8px; }
+  .dim-stack, .param-col {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background: rgba(255,255,255,0.88);
+    padding: 6px 10px;
+    border-radius: 7px;
+    border: 1px solid rgba(0,0,0,0.1);
+  }
+  .dim-row, .param-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .dim-row label { font-size: 13px; font-weight: 700; width: 84px; }
+  .dim-row input { width: 76px; padding: 4px 7px; font-size: 14.5px; font-weight: 700; border: 1px solid #B0B7C3; border-radius: 5px; text-align: right; background: #fff; }
+  .param-row label { font-size: 12px; font-weight: 700; width: 70px; }
+  .param-row input, .param-row select { width: 84px; padding: 4px 6px; font-size: 13px; font-weight: 700; border: 1px solid #B0B7C3; border-radius: 5px; background: #fff; }
+  .glue-warn { font-size: 10.5px; color: var(--accent-red); font-weight: 700; display: none; }
+  .action-strip { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .btn-print { padding: 6px 12px; font-size: 12px; font-weight: 700; background: var(--accent-red); color: #fff; border: none; border-radius: 5px; cursor: pointer; }
+  .score-note { font-size: 10.5px; color: #374151; font-weight: 700; }
+
+  .settings-drawer { display: none; background: #fff; border-bottom: 2px solid var(--border); padding: 10px 14px; }
+  .settings-drawer.open { display: block; }
+  .settings-inner { max-width: 1260px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  .set-box { background: #F8FAFC; border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+  .set-box h3 { font-size: 11.5px; font-weight: 800; color: var(--accent-red); text-transform: uppercase; }
+  .set-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; }
+  .set-row input[type="number"] { width: 66px; padding: 3px 6px; font-size: 12.5px; font-weight: 700; border: 1px solid #B0B7C3; border-radius: 4px; text-align: right; }
+  .range-labels { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--muted); }
+  .btn-reset { padding: 4px 10px; font-size: 11px; font-weight: 700; background: #E5E7EB; border: 1px solid #9CA3AF; border-radius: 4px; cursor: pointer; align-self: flex-start; }
+
+  .flat-preview {
+    background: var(--boxmat-bg);
+    border: 1.5px solid #47627E;
+    border-radius: 7px;
+    padding: 7px 10px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 420px;
+    max-width: 720px;
+    color: #E2E8F0;
+  }
+  .flat-title {
+    font-size: 11.5px;
+    font-weight: 800;
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    letter-spacing: 0.3px;
+  }
+  .flat-title .meta-pill {
+    background: var(--boxmat-panel);
+    color: var(--accent-yellow);
+    padding: 1px 7px;
+    border-radius: 3px;
+    border: 1px solid #47627E;
+    font-size: 10.5px;
+  }
+  .flat-svg-wrap {
+    width: 100%;
+    height: 162px;
+    background: var(--boxmat-panel);
+    border: 1px solid #3A5570;
+    border-radius: 5px;
+    overflow: hidden;
+  }
+
+  main {
+    flex: 1;
+    padding: 10px 12px 24px;
+    max-width: 1260px;
+    width: 100%;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    align-items: start;
+  }
+  .sheet-col { background: #ECEEF2; border: 1px solid var(--border); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 7px; }
+  .col-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 4px; border-bottom: 2px solid var(--accent-red); }
+  .col-header h2 { font-size: 14px; font-weight: 800; }
+  .col-header span { font-size: 11px; font-weight: 700; color: var(--muted); }
+
+  .card { background: var(--card-bg); border: 1.5px solid var(--border); border-radius: 7px; padding: 7px 9px; cursor: pointer; }
+  .card.expanded { border-color: var(--accent-red); background: #FFFEFA; }
+  .card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+  .card-info { flex: 1; min-width: 0; }
+  .card-title { font-size: 13.5px; font-weight: 800; }
+  .card-sub { font-size: 11px; color: var(--muted); }
+  .badges { display: flex; gap: 3px; flex-wrap: wrap; margin-top: 3px; }
+  .badge { font-size: 9.5px; font-weight: 700; padding: 1px 5px; border-radius: 3px; }
+  .b-ok { background: var(--ok-bg); color: var(--ok-txt); }
+  .b-blue { background: var(--blue-bg); color: var(--blue-txt); }
+  .b-amber { background: var(--amber-bg); color: var(--amber-txt); }
+  .kpis { display: flex; gap: 6px; background: #F8F9FA; border: 1px solid #E5E7EB; border-radius: 5px; padding: 4px 7px; }
+  .kpi { text-align: center; min-width: 46px; }
+  .kpi .val { font-size: 13.5px; font-weight: 800; }
+  .kpi .lbl { font-size: 8.5px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+  .score-badge { min-width: 48px; text-align: center; background: var(--accent-yellow-pale); border: 1.5px solid #E2C64F; border-radius: 6px; padding: 3px 5px; }
+  .score-badge.top { background: var(--ok-bg); border-color: #86C59C; }
+  .score-badge .num { font-size: 15.5px; font-weight: 900; line-height: 1; }
+  .score-badge .den { font-size: 9px; font-weight: 700; color: var(--muted); }
+
+  .svg-box { width: 100%; height: 170px; background: #FAFAFA; border: 1px solid #E5E7EB; border-radius: 5px; padding: 2px; display: flex; align-items: center; justify-content: flex-start; }
+  .card.expanded .svg-box { height: 260px; background: #fff; }
+  .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 5px; }
+  .btn-print-4x6 { padding: 4px 9px; font-size: 11px; font-weight: 700; background: var(--ink); color: var(--accent-yellow); border: none; border-radius: 4px; cursor: pointer; }
+  .steps-panel { display: none; margin-top: 7px; padding: 8px 10px; background: var(--accent-red-pale); border-left: 4px solid var(--accent-red); border-radius: 4px; }
+  .card.expanded .steps-panel { display: block; }
+  .steps-panel ol { padding-left: 16px; font-size: 12px; line-height: 1.4; }
+  .click-hint { font-size: 9.5px; color: var(--muted); }
+  .empty-msg { text-align: center; padding: 20px; font-size: 12.5px; font-weight: 600; color: var(--accent-red); }
+  #label4x6 { display: none; }
+
+  @media (max-width: 960px) {
+    main { grid-template-columns: 1fr; }
+    .flat-preview { min-width: 100%; max-width: 100%; }
+    .controls-wrap { padding-right: 0; padding-top: 34px; }
+  }
+  @media print {
+    @page { size: landscape; margin: 6mm; }
+    .btn-home, .btn-print, .btn-settings, .settings-drawer, .click-hint, .btn-print-4x6 { display: none !important; }
+    body.printing-4x6 header, body.printing-4x6 main, body.printing-4x6 #settingsDrawer { display: none !important; }
+    body.printing-4x6 #label4x6 { display: flex !important; flex-direction: column; justify-content: space-between; width: 4in; height: 5.8in; padding: 0.14in; border: 2px solid #1E1E1E; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="btn-home" href="index.html">← Retour à l'accueil</a>
+  <div class="controls-wrap">
+    <div class="left-panel">
+      <div class="title-row">
+        <div class="app-title">Optimiseur Boxmat Pro I</div>
+        <button id="btnToggleSettings" class="btn-settings" onclick="toggleSettings()">⚙ Réglages</button>
+      </div>
+      <div class="inputs-row">
+        <div class="dim-stack">
+          <div class="dim-row"><label for="inpL">Longueur (L)</label><input id="inpL" type="number" step="0.25" min="1" value="24"></div>
+          <div class="dim-row"><label for="inpW">Largeur (l)</label><input id="inpW" type="number" step="0.25" min="1" value="13"></div>
+          <div class="dim-row"><label for="inpH">Taille (H)</label><input id="inpH" type="number" step="0.25" min="1" value="8.5"></div>
+        </div>
+        <div class="param-col">
+          <div class="param-row"><label for="inpQty">Quantité</label><input id="inpQty" type="number" min="1" value="120"></div>
+          <div class="param-row">
+            <label for="inpStyle">Style</label>
+            <select id="inpStyle"><option value="RSC">RSC</option><option value="FOL">FOL</option></select>
+          </div>
+          <div class="param-row">
+            <label for="inpBoard">Épaisseur</label>
+            <select id="inpBoard">
+              <option value="BC" selected>BC</option>
+              <option value="EB">EB</option>
+              <option value="SW">Simple (SW)</option>
+              <option value="DW">Double (DW)</option>
+            </select>
+          </div>
+          <div class="param-row"><label for="inpGlue">Patte (po)</label><input id="inpGlue" type="number" step="0.125" min="1" max="5" value="2.5"></div>
+          <span id="glueWarn" class="glue-warn">⚠ Collage difficile</span>
+        </div>
+      </div>
+      <div class="action-strip">
+        <span class="score-note" id="scoreNoteLbl">Note /10 : 65% Manips • 35% Perte</span>
+        <button class="btn-print" onclick="printFullPage()">Imprimer (8.5×11)</button>
+      </div>
+    </div>
+
+    <div class="flat-preview">
+      <div class="flat-title">
+        <span>PRÉSENTATION &amp; CARTE (<span id="flatStyleLbl">RSC</span> • <span id="flatBoardLbl">BC</span>)</span>
+        <span class="meta-pill" id="flatDimsLbl">77.56" × 22.47"</span>
+      </div>
+      <div class="flat-svg-wrap" id="flatSvgWrap"></div>
+    </div>
+  </div>
+</header>
+
+<section id="settingsDrawer" class="settings-drawer">
+  <div class="settings-inner">
+    <div class="set-box">
+      <h3>Priorité de la note /10</h3>
+      <input id="setManipWeight" type="range" min="0" max="100" step="5" value="65">
+      <div class="range-labels"><span id="lblManipW">Manips : 65%</span><span id="lblWasteW">Perte : 35%</span></div>
+      <button class="btn-reset" onclick="resetSettings()">Réinitialiser</button>
+    </div>
+    <div class="set-box">
+      <h3>Contraintes Boxmat Pro I</h3>
+      <div class="set-row"><label for="setMaxStrips">Bandes max</label><input id="setMaxStrips" type="number" min="1" max="10" value="4"></div>
+      <div class="set-row"><label for="setMinBandWid">Largeur min. (po)</label><input id="setMinBandWid" type="number" step="0.5" min="1" value="5"></div>
+      <div class="set-row"><label for="setWarnGlue">Alerte patte &lt; (po)</label><input id="setWarnGlue" type="number" step="0.125" min="0.5" value="2.5"></div>
+    </div>
+    <div class="set-box">
+      <h3>Compensations (/16 po)</h3>
+      <div class="set-row"><label for="setAllowLen">Comp. longueur (/16)</label><input id="setAllowLen" type="number" step="0.5" value="4"></div>
+      <div class="set-row"><label for="setAllowWid">Comp. largeur (/16)</label><input id="setAllowWid" type="number" step="0.5" value="8"></div>
+      <div class="set-row"><label for="setTryAltGlue">Tester patte réduite</label><input id="setTryAltGlue" type="checkbox" checked></div>
+    </div>
+    <div class="set-box">
+      <h3>Formats raw (po)</h3>
+      <div class="set-row"><label>Feuille 1</label><div><input id="setS1L" type="number" step="0.5" value="150" style="width:58px;"><input id="setS1W" type="number" step="0.5" value="86.5" style="width:58px;"></div></div>
+      <div class="set-row"><label>Feuille 2</label><div><input id="setS2L" type="number" step="0.5" value="90" style="width:58px;"><input id="setS2W" type="number" step="0.5" value="60" style="width:58px;"></div></div>
+      <div class="set-row"><label for="setMinAltGlue">Patte min. (po)</label><input id="setMinAltGlue" type="number" step="0.125" min="0.5" max="4" value="1.5"></div>
+    </div>
+  </div>
+</section>
+
+<main>
+  <section class="sheet-col">
+    <div class="col-header"><h2 id="titleBig">Feuille raw : 150 × 86.5 po</h2><span id="countBig">0 scénario</span></div>
+    <div id="colBig" style="display:flex;flex-direction:column;gap:7px;"></div>
+  </section>
+  <section class="sheet-col">
+    <div class="col-header"><h2 id="titleSmall">Feuille raw : 90 × 60 po</h2><span id="countSmall">0 scénario</span></div>
+    <div id="colSmall" style="display:flex;flex-direction:column;gap:7px;"></div>
+  </section>
+</main>
+
+<div id="label4x6"></div>
+
+<script>
+let expandedKey = null;
+let lastScenariosMap = {};
+
+// Facteurs d'épaisseur calibrés sur la Boxmat Pro I (BC: 24x13x8.5 patte 2.5 => 77.56 x 22.47)
+const BOARD_FACTORS = {
+  BC: { lenAdd: 1.06, widAdd: 0.97 },
+  EB: { lenAdd: 0.75, widAdd: 0.68 },
+  SW: { lenAdd: 0.50, widAdd: 0.45 },
+  DW: { lenAdd: 1.30, widAdd: 1.20 }
+};
+
+function toggleSettings() {
+  const open = document.getElementById('settingsDrawer').classList.toggle('open');
+  document.getElementById('btnToggleSettings').classList.toggle('active', open);
+}
+
+function resetSettings() {
+  document.getElementById('setManipWeight').value = 65;
+  document.getElementById('setMaxStrips').value = 4;
+  document.getElementById('setMinBandWid').value = 5;
+  document.getElementById('setWarnGlue').value = 2.5;
+  document.getElementById('setAllowLen').value = 4;
+  document.getElementById('setAllowWid').value = 8;
+  document.getElementById('setTryAltGlue').checked = true;
+  document.getElementById('setMinAltGlue').value = 1.5;
+  document.getElementById('setS1L').value = 150;
+  document.getElementById('setS1W').value = 86.5;
+  document.getElementById('setS2L').value = 90;
+  document.getElementById('setS2W').value = 60;
+  render();
+}
+
+function getSettings() {
+  const manipPct = parseInt(document.getElementById('setManipWeight').value, 10);
+  const rawSheets = [
+    { id: 'big', a: parseFloat(document.getElementById('setS1L').value) || 150, b: parseFloat(document.getElementById('setS1W').value) || 86.5 },
+    { id: 'small', a: parseFloat(document.getElementById('setS2L').value) || 90, b: parseFloat(document.getElementById('setS2W').value) || 60 }
+  ];
+  const sheets = rawSheets.map(s => {
+    const len = Math.max(s.a, s.b);
+    const fluteAxis = Math.min(s.a, s.b);
+    return { id: s.id, len, wid: fluteAxis, name: `${len} × ${fluteAxis} po` };
+  });
+  return {
+    manipWeight: manipPct / 100,
+    wasteWeight: (100 - manipPct) / 100,
+    manipPct,
+    wastePctWeight: 100 - manipPct,
+    maxStrips: Math.max(1, parseInt(document.getElementById('setMaxStrips').value, 10) || 4),
+    minBandWid: Math.max(1, parseFloat(document.getElementById('setMinBandWid').value) || 5),
+    warnGlue: parseFloat(document.getElementById('setWarnGlue').value) || 2.5,
+    allowLenSixteenths: parseFloat(document.getElementById('setAllowLen').value) || 4,
+    allowWidSixteenths: parseFloat(document.getElementById('setAllowWid').value) || 8,
+    tryAltGlue: document.getElementById('setTryAltGlue').checked,
+    minAltGlue: parseFloat(document.getElementById('setMinAltGlue').value) || 1.5,
+    sheets
+  };
+}
+
+function getBlankDims(L, W, H, style, board, glue, cfg) {
+  const bf = BOARD_FACTORS[board] || BOARD_FACTORS.BC;
+  const lenScale = cfg.allowLenSixteenths / 4;
+  const widScale = cfg.allowWidSixteenths / 8;
+  const blankLen = 2 * (L + W) + glue + (bf.lenAdd * lenScale);
+  const blankWid = (style === 'FOL' ? (H + 2 * W) : (H + W)) + (bf.widAdd * widScale);
+  const flap = (style === 'FOL' ? W : W / 2) + (bf.widAdd * widScale) / 4;
+  return { blankLen, blankWid, flap };
+}
+
+function renderAssembledBoxSVG(style) {
+  const isFOL = style === 'FOL';
+  return `
+    <g transform="translate(8, 22) scale(0.96)">
+      <polygon points="24,78 44,94 56,88 36,72" fill="#EAB308" stroke="#0F172A" stroke-width="1.2" stroke-linejoin="round"/>
+      <polygon points="56,94 74,98 72,88" fill="#EAB308" stroke="#0F172A" stroke-width="1.2" stroke-linejoin="round"/>
+      <polygon points="22,42 66,64 66,94 22,74" fill="#F2B705" stroke="#0F172A" stroke-width="1.3" stroke-linejoin="round"/>
+      <polygon points="66,64 128,42 128,72 66,94" fill="#F2B705" stroke="#0F172A" stroke-width="1.3" stroke-linejoin="round"/>
+      <polygon points="22,42 84,20 128,42 66,64" fill="#C89605" stroke="#0F172A" stroke-width="1.2" stroke-linejoin="round"/>
+      <polygon points="22,42 48,33 92,55 66,64" fill="#F5C42C" stroke="#0F172A" stroke-width="1.2" stroke-linejoin="round"/>
+      <polygon points="84,20 58,29 102,51 128,42" fill="#EAB308" stroke="#0F172A" stroke-width="1.2" stroke-linejoin="round"/>
+      ${isFOL
+        ? `<line x1="66" y1="64" x2="84" y2="20" stroke="#0F172A" stroke-width="1.1" stroke-dasharray="3,2"/>`
+        : `<line x1="48" y1="33" x2="92" y2="55" stroke="#0F172A" stroke-width="1.1"/>
+           <line x1="58" y1="29" x2="102" y2="51" stroke="#0F172A" stroke-width="1.1"/>`
+      }
+      <polygon points="22,42 84,20 75,0 13,22" fill="#F5C42C" stroke="#0F172A" stroke-width="1.3" stroke-linejoin="round"/>
+      <polygon points="66,64 128,42 140,56 78,78" fill="#FACC15" stroke="#0F172A" stroke-width="1.3" stroke-linejoin="round"/>
+      <text x="27" y="62" font-size="11" font-weight="800" fill="#0F172A">H</text>
+      <text x="41" y="79" font-size="11" font-weight="800" fill="#0F172A">B</text>
+      <text x="76" y="83" font-size="11" font-weight="800" fill="#0F172A">L</text>
+    </g>
+  `;
+}
+
+function renderFlatBoxSVG(L, W, H, style, board, glue, cfg) {
+  const { blankLen, blankWid, flap } = getBlankDims(L, W, H, style, board, glue, cfg);
+  const vw = 680, vh = 162;
+
+  const asmW = 168;
+  let svg = `<defs>
+    <pattern id="boxmatHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#92400E" stroke-width="0.8" opacity="0.35"/>
+    </pattern>
+  </defs>`;
+  svg += `<rect x="6" y="8" width="${asmW}" height="${vh - 16}" rx="4" fill="#182737" stroke="#3B5570" stroke-width="1"/>`;
+  svg += `<text x="14" y="21" font-size="8.5" font-weight="800" fill="#94A3B8" letter-spacing="0.5">ASSEMBLÉE (${style})</text>`;
+  svg += renderAssembledBoxSVG(style);
+
+  const flatZoneX = 184, flatZoneW = vw - flatZoneX - 10;
+  const padX = 14, padY = 20;
+  const scale = Math.min((flatZoneW - padX * 2) / blankLen, (vh - padY * 2) / blankWid);
+  const ox = flatZoneX + (flatZoneW - blankLen * scale) / 2;
+  const oy = (vh - blankWid * scale) / 2 + 4;
+
+  const panels = [
+    { label: `B`, sub: `${W}`, w: W, fill: '#EAB308' },
+    { label: `L`, sub: `${L}`, w: L, fill: '#F5C42C' },
+    { label: `B`, sub: `${W}`, w: W, fill: '#EAB308' },
+    { label: `L`, sub: `${L}`, w: L, fill: '#F5C42C' },
+    { label: `${glue.toFixed(2)}`, sub: 'PATTE', w: glue, fill: '#CA8A04' }
+  ];
+
+  const fH = flap * scale, hH = H * scale;
+  let x = ox;
+
+  svg += `<text x="${flatZoneX + 4}" y="18" font-size="8.5" font-weight="800" fill="#94A3B8" letter-spacing="0.5">DÉVELOPPÉ CARTE (L=${blankLen.toFixed(2)}" × l=${blankWid.toFixed(2)}")</text>`;
+
+  panels.forEach((p, i) => {
+    const pw = p.w * scale;
+    const isGlue = i === panels.length - 1;
+    if (!isGlue) {
+      svg += `<rect x="${x}" y="${oy}" width="${pw}" height="${fH}" fill="#D9A006" stroke="#0F172A" stroke-width="1"/>`;
+      svg += `<rect x="${x}" y="${oy}" width="${pw}" height="${fH}" fill="url(#boxmatHatch)"/>`;
+      svg += `<rect x="${x}" y="${oy + fH + hH}" width="${pw}" height="${fH}" fill="#D9A006" stroke="#0F172A" stroke-width="1"/>`;
+      svg += `<rect x="${x}" y="${oy + fH + hH}" width="${pw}" height="${fH}" fill="url(#boxmatHatch)"/>`;
+      if (pw > 18 && fH > 11) {
+        const flLbl = style === 'FOL' ? 'B' : '½B';
+        svg += `<text x="${x + pw / 2}" y="${oy + fH + hH + fH / 2 + 3}" font-size="8.5" font-weight="800" fill="#0F172A" text-anchor="middle">${flLbl}</text>`;
+      }
+    }
+    svg += `<rect x="${x}" y="${oy + fH}" width="${pw}" height="${hH}" fill="${p.fill}" stroke="#0F172A" stroke-width="1.2"/>`;
+    if (pw > 16 && hH > 12) {
+      svg += `<text x="${x + pw / 2}" y="${oy + fH + hH / 2 + (isGlue ? 3 : 0)}" font-size="${isGlue ? '8' : '11'}" font-weight="900" fill="#0F172A" text-anchor="middle">${p.label}</text>`;
+      if (!isGlue && hH > 22) {
+        svg += `<text x="${x + pw / 2}" y="${oy + fH + hH / 2 + 11}" font-size="7.5" font-weight="700" fill="#334155" text-anchor="middle">${p.sub}"</text>`;
+      }
+    }
+    if (i > 0) {
+      svg += `<line x1="${x}" y1="${oy}" x2="${x}" y2="${oy + fH * 2 + hH}" stroke="#0F172A" stroke-width="1.1" stroke-dasharray="3,2"/>`;
+    }
+    x += pw;
+  });
+
+  svg += `<line x1="${ox}" y1="${oy + fH}" x2="${ox + (blankLen - glue) * scale}" y2="${oy + fH}" stroke="#7C2D12" stroke-width="1.2" stroke-dasharray="4,2"/>`;
+  svg += `<line x1="${ox}" y1="${oy + fH + hH}" x2="${ox + (blankLen - glue) * scale}" y2="${oy + fH + hH}" stroke="#7C2D12" stroke-width="1.2" stroke-dasharray="4,2"/>`;
+
+  return `<svg viewBox="0 0 ${vw} ${vh}" width="100%" height="100%">${svg}</svg>`;
+}
+
+function buildScenarios(L, W, H, qty, style, board, glue, cfg) {
+  const all = [];
+  const glues = [glue];
+  if (cfg.tryAltGlue && glue > cfg.minAltGlue) glues.push(Math.max(cfg.minAltGlue, glue - 0.5));
+
+  glues.forEach((g, gIdx) => {
+    const isAltGlue = gIdx > 0;
+    const { blankLen, blankWid } = getBlankDims(L, W, H, style, board, g, cfg);
+    if (blankWid < cfg.minBandWid) return;
+
+    cfg.sheets.forEach(sheet => {
+      if (blankLen > sheet.len || blankWid > sheet.wid) return;
+      const maxStrips = Math.min(cfg.maxStrips, Math.floor(sheet.wid / blankWid));
+      const boxesPerStrip = Math.floor(sheet.len / blankLen);
+      if (maxStrips < 1 || boxesPerStrip < 1) return;
+
+      for (let strips = 1; strips <= maxStrips; strips++) {
+        if (isAltGlue && boxesPerStrip <= Math.floor(sheet.len / getBlankDims(L, W, H, style, board, glue, cfg).blankLen)) continue;
+        const boxesPerSheet = strips * boxesPerStrip;
+        const sheetsNeeded = Math.ceil(qty / boxesPerSheet);
+        const wastePct = Math.max(0, ((sheetsNeeded * sheet.len * sheet.wid - qty * blankLen * blankWid) / (sheetsNeeded * sheet.len * sheet.wid)) * 100);
+        const totalManips = sheetsNeeded * (strips === 1 ? 1 : 1 + strips);
+        all.push({ key: `${sheet.id}-${strips}-${g}`, sheet, strips, boxesPerStrip, boxesPerSheet, sheetsNeeded, wastePct, totalManips, blankLen, blankWid, glue: g, isAltGlue, L, W, H, qty, style, board });
+      }
+    });
+  });
+
+  if (!all.length) return all;
+  const minM = Math.min(...all.map(s => s.totalManips)), maxM = Math.max(...all.map(s => s.totalManips));
+  const minW = Math.min(...all.map(s => s.wastePct)), maxW = Math.max(...all.map(s => s.wastePct));
+
+  all.forEach(s => {
+    const mScore = maxM === minM ? 1 : (maxM - s.totalManips) / (maxM - minM);
+    const wScore = maxW === minW ? 1 : (maxW - s.wastePct) / (maxW - minW);
+    const wastePenalty = s.wastePct > 40 ? Math.min(3.5, (s.wastePct - 40) * 0.06) : 0;
+    s.score = Math.max(0, Math.round(((mScore * cfg.manipWeight + wScore * cfg.wasteWeight) * 10 - wastePenalty) * 10) / 10);
+  });
+  return all.sort((a, b) => b.score - a.score);
+}
+
+function renderSheetSVG(s) {
+  const vw = 460, vh = 165, pad = 6, labelSpace = 22;
+  const scale = Math.min((vw - pad * 2 - labelSpace) / s.sheet.len, (vh - pad * 2) / s.sheet.wid);
+  const sw = s.sheet.len * scale, sh = s.sheet.wid * scale;
+  const ox = pad, oy = (vh - sh) / 2;
+  const bw = s.blankLen * scale, bh = s.blankWid * scale;
+
+  const usedW = s.boxesPerStrip * s.blankLen;
+  const usedH = s.strips * s.blankWid;
+  const rightScrapX = Math.max(0, s.sheet.len - usedW);
+  const sideScrapY = (s.sheet.wid - usedH) / 2;
+
+  const startX = ox;
+  const startY = oy + sideScrapY * scale;
+
+  let rects = '';
+  for (let r = 0; r < s.strips; r++) {
+    const y = startY + r * bh;
+    for (let c = 0; c < s.boxesPerStrip; c++) {
+      const x = startX + c * bw;
+      rects += `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" fill="#F7DF74" stroke="#334155" stroke-width="1.1"/>`;
+      if (bw > 34 && bh > 16) rects += `<text x="${x + bw / 2}" y="${y + bh / 2 + 4}" font-size="10" font-weight="700" text-anchor="middle">${s.blankLen.toFixed(2)}"×${s.blankWid.toFixed(2)}"</text>`;
+    }
+    if (r > 0) rects += `<line x1="${ox}" y1="${y}" x2="${ox + sw}" y2="${y}" stroke="#C94A4A" stroke-width="1.4" stroke-dasharray="4,3"/>`;
+  }
+
+  let scrapLabels = '';
+  if (sideScrapY > 0.25) {
+    const topPx = sideScrapY * scale;
+    if (topPx > 9) {
+      scrapLabels += `<text x="${ox + sw / 2}" y="${oy + topPx / 2 + 3}" font-size="7.5" fill="#64748B" text-anchor="middle">Perte ${sideScrapY.toFixed(1)}"</text>`;
+      scrapLabels += `<text x="${ox + sw / 2}" y="${oy + sh - topPx / 2 + 3}" font-size="7.5" fill="#64748B" text-anchor="middle">Perte ${sideScrapY.toFixed(1)}"</text>`;
+    }
+    rects += `<line x1="${ox}" y1="${startY}" x2="${ox + sw}" y2="${startY}" stroke="#C94A4A" stroke-width="1.1" stroke-dasharray="3,2"/>`;
+    rects += `<line x1="${ox}" y1="${startY + usedH * scale}" x2="${ox + sw}" y2="${startY + usedH * scale}" stroke="#C94A4A" stroke-width="1.1" stroke-dasharray="3,2"/>`;
+  }
+  if (rightScrapX > 0.25) {
+    const rightPx = rightScrapX * scale;
+    if (rightPx > 28) {
+      scrapLabels += `<text x="${ox + usedW * scale + rightPx / 2}" y="${oy + sh / 2 + 3}" font-size="8" font-weight="700" fill="#64748B" text-anchor="middle">Perte ${rightScrapX.toFixed(1)}"</text>`;
+    }
+  }
+
+  return `<svg viewBox="0 0 ${vw} ${vh}" width="100%" height="100%" preserveAspectRatio="xMinYMid meet">
+    <rect x="${ox}" y="${oy}" width="${sw}" height="${sh}" fill="#E5E7EB" stroke="#94A3B8" stroke-width="1.2"/>
+    ${rects}
+    ${scrapLabels}
+    <text x="${ox + sw + 12}" y="${oy + sh / 2}" font-size="9" font-weight="700" fill="#475569" transform="rotate(-90 ${ox + sw + 12} ${oy + sh / 2})" text-anchor="middle">↕ Cannelure</text>
+  </svg>`;
+}
+
+function buildStepsHTML(s) {
+  const sideY = ((s.sheet.wid - s.strips * s.blankWid) / 2).toFixed(2);
+  const rightX = (s.sheet.len - s.boxesPerStrip * s.blankLen).toFixed(1);
+  return s.strips === 1
+    ? `<ol><li>Sortir <strong>${s.sheetsNeeded}</strong> feuille(s) <strong>${s.sheet.name}</strong> (cannelure // petit côté ${s.sheet.wid}", alignée à gauche).</li><li><strong>Alignement gauche :</strong> ${sideY}" de perte haut/bas et <strong>${rightX}"</strong> de perte à droite.</li><li>Produire <strong>${s.boxesPerStrip}</strong> boîte(s) à la suite/feuille (${s.board}, patte ${s.glue}").</li></ol>`
+    : `<ol><li>Sortir <strong>${s.sheetsNeeded}</strong> feuille(s) <strong>${s.sheet.name}</strong> (alignée à gauche).</li><li><strong>Passe 1 (centrée) :</strong> refendre en <strong>${s.strips}</strong> bandes de <strong>${s.blankWid.toFixed(2)}"</strong> au centre (perte de <strong>${sideY}"</strong> haut/bas).</li><li>Repasser les <strong>${s.sheetsNeeded * s.strips}</strong> bandes alignées à gauche (<strong>${rightX}"</strong> de perte à droite, ${s.boxesPerStrip} boîtes/bande, ${s.board}, patte ${s.glue}").</li></ol>`;
+}
+
+function printFullPage() { document.body.classList.remove('printing-4x6'); window.print(); }
+
+function printRecipe4x6(key, e) {
+  e.stopPropagation();
+  const s = lastScenariosMap[key];
+  if (!s) return;
+  document.getElementById('label4x6').innerHTML = `
+    <div><strong>Boxmat Pro I — ${s.sheet.name}</strong> • Note ${s.score.toFixed(1)}/10</div>
+    <div>Boîte ${s.L}×${s.W}×${s.H}" (${s.style} / ${s.board}) • Qté ${s.qty} • Patte ${s.glue}"</div>
+    <div>Feuilles: ${s.sheetsNeeded} | Manips: ${s.totalManips} | Perte: ${s.wastePct.toFixed(1)}%</div>
+    <div style="height:1.8in;">${renderSheetSVG(s)}</div>
+    <div>${buildStepsHTML(s)}</div>
+  `;
+  document.body.classList.add('printing-4x6');
+  window.print();
+  setTimeout(() => document.body.classList.remove('printing-4x6'), 400);
+}
+
+function renderColumn(containerId, countId, list, bestScore, minWaste, minManip) {
+  const el = document.getElementById(containerId);
+  document.getElementById(countId).textContent = `${list.length} scénario${list.length > 1 ? 's' : ''}`;
+  if (!list.length) { el.innerHTML = `<div class="empty-msg">Aucun scénario valide sans rotation.</div>`; return; }
+
+  el.innerHTML = list.map(s => {
+    const badges = [];
+    if (s.totalManips === minManip) badges.push('<span class="badge b-blue">Min Manips</span>');
+    if (Math.abs(s.wastePct - minWaste) < 0.05) badges.push('<span class="badge b-ok">Min Perte</span>');
+    if (s.isAltGlue) badges.push(`<span class="badge b-amber">Patte ${s.glue}"</span>`);
+    return `
+      <div class="card ${expandedKey === s.key ? 'expanded' : ''}" onclick="toggleCard('${s.key}')">
+        <div class="card-head">
+          <div class="card-info">
+            <div class="card-title">${s.strips} bande${s.strips > 1 ? 's' : ''} × ${s.boxesPerStrip} boîte${s.boxesPerStrip > 1 ? 's' : ''} à la suite</div>
+            <div class="card-sub">${s.boxesPerSheet} boîtes/feuille • Carte ${s.blankLen.toFixed(2)}" × ${s.blankWid.toFixed(2)}"</div>
+            ${badges.length ? `<div class="badges">${badges.join('')}</div>` : ''}
+          </div>
+          <div class="kpis">
+            <div class="kpi"><div class="val">${s.totalManips}</div><div class="lbl">Manips</div></div>
+            <div class="kpi"><div class="val">${s.wastePct.toFixed(1)}%</div><div class="lbl">Perte</div></div>
+            <div class="kpi"><div class="val">${s.sheetsNeeded}</div><div class="lbl">Feuilles</div></div>
+          </div>
+          <div class="score-badge ${s.score === bestScore && s.wastePct <= 40 ? 'top' : ''}"><div class="num">${s.score.toFixed(1)}</div><div class="den">/ 10</div></div>
+        </div>
+        <div class="svg-box">${renderSheetSVG(s)}</div>
+        <div class="steps-panel">${buildStepsHTML(s)}</div>
+        <div class="card-footer">
+          <button class="btn-print-4x6" onclick="printRecipe4x6('${s.key}', event)">Imprimer 4×6 po</button>
+          <span class="click-hint">Cliquer pour agrandir et voir les étapes</span>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function toggleCard(key) { expandedKey = expandedKey === key ? null : key; render(); }
+
+function render() {
+  const cfg = getSettings();
+  document.getElementById('lblManipW').textContent = `Manips : ${cfg.manipPct}%`;
+  document.getElementById('lblWasteW').textContent = `Perte : ${cfg.wastePctWeight}%`;
+  document.getElementById('scoreNoteLbl').textContent = `Note /10 : ${cfg.manipPct}% Manips • ${cfg.wastePctWeight}% Perte`;
+  document.getElementById('titleBig').textContent = `Feuille raw : ${cfg.sheets[0].name}`;
+  document.getElementById('titleSmall').textContent = `Feuille raw : ${cfg.sheets[1].name}`;
+
+  const L = parseFloat(document.getElementById('inpL').value) || 0;
+  const W = parseFloat(document.getElementById('inpW').value) || 0;
+  const H = parseFloat(document.getElementById('inpH').value) || 0;
+  const qty = parseInt(document.getElementById('inpQty').value, 10) || 1;
+  const style = document.getElementById('inpStyle').value;
+  const board = document.getElementById('inpBoard').value;
+  const glue = parseFloat(document.getElementById('inpGlue').value) || 2.5;
+
+  const warnEl = document.getElementById('glueWarn');
+  warnEl.textContent = `⚠ Collage difficile (< ${cfg.warnGlue} po)`;
+  warnEl.style.display = glue < cfg.warnGlue ? 'block' : 'none';
+
+  const { blankLen, blankWid } = getBlankDims(L, W, H, style, board, glue, cfg);
+  document.getElementById('flatStyleLbl').textContent = style;
+  document.getElementById('flatBoardLbl').textContent = board;
+  document.getElementById('flatDimsLbl').textContent = `${blankLen.toFixed(2)}" × ${blankWid.toFixed(2)}"`;
+  document.getElementById('flatSvgWrap').innerHTML = renderFlatBoxSVG(L, W, H, style, board, glue, cfg);
+
+  const all = buildScenarios(L, W, H, qty, style, board, glue, cfg);
+  lastScenariosMap = {};
+  all.forEach(s => { lastScenariosMap[s.key] = s; });
+
+  const bestScore = all.length ? Math.max(...all.map(s => s.score)) : 0;
+  const minWaste = all.length ? Math.min(...all.map(s => s.wastePct)) : 0;
+  const minManip = all.length ? Math.min(...all.map(s => s.totalManips)) : 0;
+
+  renderColumn('colBig', 'countBig', all.filter(s => s.sheet.id === 'big'), bestScore, minWaste, minManip);
+  renderColumn('colSmall', 'countSmall', all.filter(s => s.sheet.id === 'small'), bestScore, minWaste, minManip);
+}
+
+document.querySelectorAll('input, select').forEach(el => el.addEventListener('input', render));
+render();
+</script>
+</body>
+</html>
